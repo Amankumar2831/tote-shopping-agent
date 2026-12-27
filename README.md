@@ -1,6 +1,6 @@
 # Tote — Shopping AI Assistant
 
-Group project built for our internship (**[Program / Company Name]**, **[Batch / Cohort]**).
+Internship group project — **Narula Institute of Technology**, B.Tech CSE (AI & ML), Section B.
 
 Tote is a self-contained storefront and chat assistant built with **FastAPI** and plain **HTML/CSS/JS**. Shoppers can search a 24-item mock catalog using natural language, compare options, manage a cart with a budget guardrail, and track sample orders.
 
@@ -133,12 +133,11 @@ Additional checks:
 
 ## Team & Work Division
 
-| Member | GitHub | Responsibility |
-| --- | --- | --- |
-| `[Your Name]` | `@Amankumar2831` | `[e.g. Backend API & Agent]` |
-| `[Teammate 2]` | `@handle` | `[e.g. Frontend UI & Cart]` |
-| `[Teammate 3]` | `@handle` | `[e.g. Data, Testing & QA]` |
-| `[Teammate 4]` | `@handle` | `[e.g. Docs & Demo]` |
+| Name | Roll No. | Role | GitHub | Area Owned |
+| --- | --- | --- | --- | --- |
+| Aman Kumar | `431024010118` | Frontend & UI Engineer | [@Amankumar2831](https://github.com/Amankumar2831) | `static/` — chat UI, catalog view, cart & budget sidebar, responsive layout |
+| Shresth Thakur | `431024010065` | Backend & Agent Engineer | [@stshresththakur](https://github.com/stshresththakur) | `app/` — FastAPI routes, LLM tool calling, local fallback router, cart logic |
+| Ankit Kumar | `431024010112` | Data, QA & DevOps | [@Ankitmishra0607](https://github.com/Ankitmishra0607) | `data/`, `tests/`, `.github/`, docs — catalog/order data, unit tests, CI |
 
 For how we handle branches, commits, and pull requests, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
