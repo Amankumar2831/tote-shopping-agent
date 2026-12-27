@@ -1,0 +1,81 @@
+[
+  {
+    "order_id": "ORD-1001",
+    "customer": "Aarav Mehta",
+    "status": "In Transit",
+    "stage_index": 2,
+    "stages": ["Placed", "Packed", "In Transit", "Delivered"],
+    "placed_date": "2026-12-23",
+    "estimated_delivery": "2026-12-28",
+    "carrier": "BlueDart Express",
+    "tracking_number": "BD-884120941",
+    "current_location": "Mumbai Sort Facility",
+    "total_inr": 2198,
+    "total_usd": 27,
+    "items": [
+      {
+        "product_id": "P001",
+        "name": "SoundWave Fit Earbuds",
+        "quantity": 1,
+        "price_inr": 1499
+      },
+      {
+        "product_id": "P007",
+        "name": "Strive Dry-Fit Gym T-Shirt",
+        "quantity": 1,
+        "price_inr": 699
+      }
+    ]
+  },
+  {
+    "order_id": "ORD-1002",
+    "customer": "Neha Kulkarni",
+    "status": "Delivered",
+    "stage_index": 3,
+    "stages": ["Placed", "Packed", "In Transit", "Delivered"],
+    "placed_date": "2026-12-18",
+    "estimated_delivery": "2026-12-22",
+    "delivered_date": "2026-12-21",
+    "carrier": "Delhivery Surface",
+    "tracking_number": "DL-552901844",
+    "current_location": "Delivered to Bengaluru (Indiranagar)",
+    "total_inr": 1898,
+    "total_usd": 23,
+    "items": [
+      {
+        "product_id": "P015",
+        "name": "Clay Studio Pour-Over Coffee Set",
+        "quantity": 1,
+        "price_inr": 1249
+      },
+      {
+        "product_id": "P019",
+        "name": "Cedar & Bergamot Soy Candle",
+        "quantity": 1,
+        "price_inr": 649
+      }
+    ]
+  },
+  {
+    "order_id": "ORD-1003",
+    "customer": "Rohan Nair",
+    "status": "Packed",
+    "stage_index": 1,
+    "stages": ["Placed", "Packed", "In Transit", "Delivered"],
+    "placed_date": "2026-12-26",
+    "estimated_delivery": "2026-12-30",
+    "carrier": "BlueDart Air",
+    "tracking_number": "BD-901443128",
+    "current_location": "Pune Fulfillment Center",
+    "total_inr": 2799,
+    "total_usd": 34,
+    "items": [
+      {
+        "product_id": "P009",
+        "name": "Pace Knit Running Shoes",
+        "quantity": 1,
+        "price_inr": 2799
+      }
+    ]
+  }
+]

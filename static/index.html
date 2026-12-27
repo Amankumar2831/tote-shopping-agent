@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tote — Shop Assistant</title>
+  <meta name="description" content="Search Tote's catalog, compare products, manage your cart budget, and track mock orders in one clean storefront." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f4e3d'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='%23ffffff' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="#assistant" class="brand" id="brandLink" aria-label="Tote home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">tote</span>
+      </a>
+      <span class="topbar-divider" aria-hidden="true"></span>
+      <nav class="topnav" aria-label="Primary">
+        <button type="button" class="nav-tab is-active" data-view="assistant" id="tabAssistant">Assistant</button>
+        <button type="button" class="nav-tab" data-view="catalog" id="tabCatalog">Catalog</button>
+        <button type="button" class="nav-tab" data-view="orders" id="tabOrders">Orders</button>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <span class="mode-tag" id="modeBadge" title="Active response mode">local</span>
+      <div class="currency-switch" role="group" aria-label="Currency">
+        <button type="button" class="currency-btn is-active" data-currency="INR" id="btnINR">INR ₹</button>
+        <button type="button" class="currency-btn" data-currency="USD" id="btnUSD">USD $</button>
+      </div>
+      <button type="button" class="cart-toggle" id="cartToggleBtn" aria-label="Open cart">
+        <span>Cart</span>
+        <span class="cart-toggle-count" id="headerCartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Center Content Column -->
+    <section class="main-column">
+      <!-- Assistant Chat View -->
+      <div class="view-panel is-active" id="viewAssistant">
+        <div class="chat-scroll" id="chatScroll">
+          <div class="chat-welcome" id="chatWelcome">
+            <h1>What are you looking for today?</h1>
+            <p class="welcome-sub">Search 24 everyday items across Electronics, Fashion, Home, and Accessories, keep your cart under budget, or track an order.</p>
+            <div class="prompt-list" aria-label="Sample prompts">
+              <button type="button" class="prompt-chip" data-prompt="Find black gym t-shirts or earbuds under ₹2,000">Find black gym t-shirts or earbuds under ₹2,000</button>
+              <button type="button" class="prompt-chip" data-prompt="Compare running shoes">Compare running shoes</button>
+              <button type="button" class="prompt-chip" data-prompt="Best gift under ₹1,500">Best gift under ₹1,500</button>
+              <button type="button" class="prompt-chip" data-prompt="Where is my order ORD-1001?">Where is my order ORD-1001?</button>
+            </div>
+          </div>
+
+          <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+        </div>
+
+        <form class="composer" id="chatForm" autocomplete="off">
+          <label for="chatInput" class="sr-only">Ask the shopping assistant</label>
+          <input
+            type="text"
+            id="chatInput"
+            name="message"
+            placeholder="Ask for products, compare options, check your budget, or enter ORD-1001..."
+            maxlength="600"
+          />
+          <button type="button" class="btn-ghost btn-reset" id="resetChatBtn" title="Clear conversation and cart">Reset</button>
+          <button type="submit" class="btn-primary" id="sendBtn">Send</button>
+        </form>
+      </div>
+
+      <!-- Full Catalog Browse View -->
+      <div class="view-panel" id="viewCatalog">
+        <div class="panel-header">
+          <div>
+            <h2>Catalog</h2>
+            <p class="panel-sub" id="catalogMeta">Loading catalog...</p>
+          </div>
+          <div class="catalog-controls">
+            <input type="search" id="catalogSearch" placeholder="Filter by keyword..." aria-label="Filter catalog" />
+            <select id="catalogCategory" aria-label="Filter by category">
+              <option value="">All categories</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Fashion">Fashion</option>
+              <option value="Home">Home</option>
+              <option value="Accessories">Accessories</option>
+            </select>
+            <select id="catalogSort" aria-label="Sort catalog">
+              <option value="relevance">Featured</option>
+              <option value="price_asc">Price: low to high</option>
+              <option value="price_desc">Price: high to low</option>
+              <option value="rating">Top rated</option>
+            </select>
+          </div>
+        </div>
+        <div class="catalog-scroll">
+          <div class="product-grid" id="catalogGrid"></div>
+        </div>
+      </div>
+
+      <!-- Orders View -->
+      <div class="view-panel" id="viewOrders">
+        <div class="panel-header">
+          <div>
+            <h2>Sample Orders</h2>
+            <p class="panel-sub">Use these mock order IDs to test delivery lookups in chat or below.</p>
+          </div>
+          <form class="order-lookup-form" id="orderLookupForm">
+            <input type="text" id="orderLookupInput" placeholder="e.g. ORD-1001" aria-label="Order ID" />
+            <button type="submit" class="btn-primary">Track</button>
+          </form>
+        </div>
+        <div class="catalog-scroll">
+          <div class="orders-list" id="ordersList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Cart Sidebar -->
+    <aside class="cart-sidebar" id="cartSidebar" aria-label="Shopping cart">
+      <div class="cart-head">
+        <div>
+          <h2>Cart <span class="muted-count" id="cartItemCount">(0)</span></h2>
+        </div>
+        <div class="cart-head-actions">
+          <button type="button" class="link-btn" id="clearCartBtn">Clear</button>
+          <button type="button" class="close-drawer-btn" id="closeCartBtn" aria-label="Close cart">&times;</button>
+        </div>
+      </div>
+
+      <!-- Budget Guardrail -->
+      <div class="budget-box" id="budgetBox">
+        <div class="budget-label-row">
+          <label for="budgetInput">Budget limit</label>
+          <button type="button" class="link-btn hidden" id="clearBudgetBtn">Remove</button>
+        </div>
+        <form class="budget-form" id="budgetForm">
+          <span class="budget-prefix" id="budgetPrefix">₹</span>
+          <input type="number" id="budgetInput" min="1" step="1" placeholder="2500" inputmode="numeric" />
+          <button type="submit" class="btn-secondary">Set</button>
+        </form>
+        <div class="budget-meter hidden" id="budgetMeter">
+          <div class="budget-track">
+            <div class="budget-fill" id="budgetFill"></div>
+          </div>
+          <p class="budget-note" id="budgetNote"></p>
+        </div>
+      </div>
+
+      <!-- Cart Items -->
+      <div class="cart-items" id="cartItems"></div>
+
+      <!-- Totals -->
+      <div class="cart-footer">
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span class="mono" id="cartSubtotal">₹0</span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span class="mono" id="cartShipping">—</span>
+        </div>
+        <p class="shipping-hint" id="shippingHint">Free shipping on orders ₹999+</p>
+        <div class="summary-row summary-total">
+          <span>Total</span>
+          <span class="mono" id="cartTotal">₹0</span>
+        </div>
+        <button type="button" class="btn-primary full-width" id="checkBudgetBtn">Check budget in chat</button>
+      </div>
+    </aside>
+  </main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <!-- Product Detail Modal -->
+  <div class="modal-backdrop hidden" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close details">&times;</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
