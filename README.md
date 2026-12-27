@@ -1,16 +1,19 @@
 # Tote — Shopping AI Assistant
 
-A small, self-contained storefront and chat assistant built with **FastAPI** and plain **HTML/CSS/JS**. Shoppers can search a 24-item mock catalog using natural language, compare options, manage a cart with a budget limit, and track sample orders.
+Group project built for our internship (**[Program / Company Name]**, **[Batch / Cohort]**).
 
-It supports tool-calling with **Gemini** (`GEMINI_API_KEY`) or **OpenAI** (`OPENAI_API_KEY`) and ships with a deterministic local fallback router, so everything works out of the box with no API key.
+Tote is a self-contained storefront and chat assistant built with **FastAPI** and plain **HTML/CSS/JS**. Shoppers can search a 24-item mock catalog using natural language, compare options, manage a cart with a budget guardrail, and track sample orders.
 
-## Features
+It supports tool-calling with **Gemini** (`GEMINI_API_KEY`) or **OpenAI** (`OPENAI_API_KEY`) and ships with a deterministic local fallback router, so every demo flow works out of the box with no API key.
 
-- **Natural-language catalog search** across Electronics, Fashion, Home, and Accessories (`data/products.json`), including price caps, multi-clause queries (`"t-shirts or earbuds under ₹2,000"`), and INR/USD toggling.
-- **Side-by-side comparison** for queries like `"compare running shoes"`.
-- **Live cart & budget guardrail** with quantity controls, shipping calculation (free above ₹999 / $12), stock checks, and remaining/over-budget alerts.
-- **Order tracking** backed by `data/orders.json` (`ORD-1001`, `ORD-1002`, `ORD-1003`) with clear errors for invalid IDs.
-- **Single-process serving**: FastAPI serves both the REST API and the frontend from `/static`, so only one command is needed to run.
+## Problem & Scope
+
+Online shoppers often bounce between search filters, product pages, carts, and order-tracking tabs. This MVP combines those four actions into a single interface backed by modular tool functions:
+
+- **Search & filter** products across Electronics, Fashion, Home, and Accessories (`data/products.json`), including price caps, multi-clause queries (`"black gym t-shirts or earbuds under ₹2,000"`), and INR/USD toggling.
+- **Compare products** side by side (`"compare running shoes"`).
+- **Manage cart & budget** with live quantity updates, shipping calculation (free above ₹999 / $12), stock checks, and remaining/over-budget alerts.
+- **Track mock orders** (`ORD-1001`, `ORD-1002`, `ORD-1003`) from `data/orders.json` with clear errors for invalid IDs.
 
 ## Architecture
 
@@ -30,42 +33,54 @@ flowchart LR
 ## Project Structure
 
 ```text
-shopping-ai-agent/
+tote-shopping-agent/
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── bug_report.md
+│   │   └── feature_request.md
+│   ├── workflows/
+│   │   └── ci.yml           # Runs unit tests on push / PR to main
+│   └── pull_request_template.md
 ├── app/
 │   ├── __init__.py
-│   ├── main.py          # FastAPI routes & static file serving
-│   ├── agent.py         # LLM tool-calling + deterministic fallback mode
-│   └── tools.py         # search_products, get_product_details, manage_cart, check_order_status
+│   ├── main.py              # FastAPI routes & static file serving
+│   ├── agent.py             # LLM tool-calling + deterministic fallback mode
+│   └── tools.py             # search_products, get_product_details, manage_cart, check_order_status
 ├── data/
-│   ├── products.json    # 24 mock products across 4 categories
-│   └── orders.json      # 3 sample orders (ORD-1001 to ORD-1003)
+│   ├── products.json        # 24 mock products across 4 categories
+│   └── orders.json          # 3 sample orders (ORD-1001 to ORD-1003)
 ├── static/
-│   ├── index.html       # Single-page storefront UI
-│   ├── styles.css       # Stylesheet
-│   └── app.js           # Client state, chat rendering, cart & filters
+│   ├── index.html           # Single-page storefront UI
+│   ├── styles.css           # Stylesheet
+│   └── app.js               # Client state, chat rendering, cart & filters
+├── tests/
+│   └── test_api.py          # API & demo-scenario unit tests
 ├── .env.example
 ├── .gitignore
+├── CONTRIBUTING.md          # Branching, PR review, and ownership guide
 ├── requirements.txt
 └── README.md
 ```
 
 ## Quick Start
 
-### 1. Create a virtual environment and install dependencies
+### 1. Clone and set up a virtual environment
 
 ```bash
+git clone https://github.com/Amankumar2831/tote-shopping-agent.git
+cd tote-shopping-agent
 python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
 ### 2. Optional: configure an LLM API key
 
-Copy `.env.example` to `.env` if you want to enable Gemini or OpenAI tool calling. If left blank, the app runs in local fallback mode automatically.
+Copy `.env.example` to `.env` to enable Gemini or OpenAI tool calling. If left blank, the app runs in `local` mode automatically.
 
 ```bash
 cp .env.example .env
-# Then edit .env and set GEMINI_API_KEY or OPENAI_API_KEY
+# Edit .env and set GEMINI_API_KEY or OPENAI_API_KEY
 ```
 
 ### 3. Run the server
@@ -74,23 +89,31 @@ cp .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 
-Open `http://127.0.0.1:8000` in your browser. Interactive API docs are available at `http://127.0.0.1:8000/docs`.
+Open `http://127.0.0.1:8000` in your browser. Interactive API docs are at `http://127.0.0.1:8000/docs`.
+
+### 4. Run the tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs this same command automatically on pushes and pull requests to `main`.
 
 ## Demo Prompts
 
-Try these prompts in order to test search, session memory, budget enforcement, and order tracking:
+Run these four prompts in sequence during evaluation to cover search, session memory, budget enforcement, and order tracking:
 
 1. `Find black gym t-shirts or earbuds under ₹2,000`
 2. `Add the first result to my cart`
 3. `Check my cart total against a ₹2,500 budget`
 4. `Where is my order ORD-1001?`
 
-Other useful checks:
+Additional checks:
 
 - `Compare running shoes`
 - `Best gift under ₹1,500`
-- `Add P006 to my cart` (tests out-of-stock handling and in-stock alternatives)
-- `Where is my order ORD-9999?` (tests invalid order lookup)
+- `Add P006 to my cart` (out-of-stock check + in-stock alternatives)
+- `Where is my order ORD-9999?` (invalid order ID handling)
 - `Remove the first item from my cart`
 
 ## API Endpoints
@@ -105,18 +128,22 @@ Other useful checks:
 | `POST` | `/api/cart/budget` | Set or clear the budget limit |
 | `GET` | `/api/orders` | List sample mock orders |
 | `GET` | `/api/orders/{order_id}` | Look up a single order by ID |
-| `POST` | `/api/chat` | Main chat endpoint returning reply, tool calls, products, comparison, or order card |
+| `POST` | `/api/chat` | Chat endpoint returning reply, tool calls, products, comparison, or order card |
 | `POST` | `/api/reset` | Reset session cart and chat memory |
 
-## Team Submission
+## Team & Work Division
 
-| Name | Role | GitHub |
+| Member | GitHub | Responsibility |
 | --- | --- | --- |
-| `[Member 1]` | Backend & Agent | `@handle` |
-| `[Member 2]` | Frontend & UI | `@handle` |
-| `[Member 3]` | Data & QA | `@handle` |
+| `[Your Name]` | `@Amankumar2831` | `[e.g. Backend API & Agent]` |
+| `[Teammate 2]` | `@handle` | `[e.g. Frontend UI & Cart]` |
+| `[Teammate 3]` | `@handle` | `[e.g. Data, Testing & QA]` |
+| `[Teammate 4]` | `@handle` | `[e.g. Docs & Demo]` |
 
-## Notes & Next Steps
+For how we handle branches, commits, and pull requests, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-- Cart state is stored in memory per session ID, so restarting the server clears active carts.
-- Prices, stock levels, and orders are mock JSON datasets for demo purposes—no payment processing or real courier integration.
+## Limitations & Planned Improvements
+
+- Cart state, budget limits, and recent search results live in memory per `session_id`; restarting the server clears them.
+- Products, stock levels, and orders are mock JSON datasets (no database, authentication, or real payment/courier integration yet).
+- Planned next steps: SQLite persistence for carts and orders, user accounts, and multi-turn conversation history for LLM mode.
